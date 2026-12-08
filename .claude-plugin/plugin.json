@@ -1,0 +1,13 @@
+{
+  "name": "task-status-overlay",
+  "version": "0.1.0",
+  "description": "Show Claude Code running, idle, completed, and waiting-for-input states in a Windows desktop overlay.",
+  "author": {
+    "name": "zzy28-cloud",
+    "url": "https://github.com/zzy28-cloud"
+  },
+  "license": "MIT",
+  "engines": {
+    "claude-code": ">=2.1.335"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "task-status-overlay",
+  "description": "A Windows desktop status overlay for Claude Code sessions.",
+  "owner": {
+    "name": "zzy28-cloud",
+    "url": "https://github.com/zzy28-cloud"
+  },
+  "plugins": [
+    {
+      "name": "task-status-overlay",
+      "source": "./"
+    }
+  ]
+}

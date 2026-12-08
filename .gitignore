@@ -1,0 +1,6 @@
+.claude-plugin/types/
+*.log
+*.tmp
+*.ack
+Thumbs.db
+Desktop.ini
