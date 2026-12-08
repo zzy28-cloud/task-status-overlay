@@ -3,8 +3,9 @@ import { expect, mock, test } from 'claude-code/testing'
 test('publishes running, waiting, completion, and idle transitions', async ($, on) => {
   const files = new Map<string, string>()
   const launches: unknown[] = []
-  const statePath = 'D:\\plugin-data\\overlay\\claude-123.json'
+  const statePath = 'D:\\local-app-data\\ClaudeCodeStatusOverlay\\claude-123.json'
   mock.clock(on)
+  mock.env(on, { LOCALAPPDATA: 'D:/local-app-data' })
 
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.id', () => ({ value: 'session-1' }))

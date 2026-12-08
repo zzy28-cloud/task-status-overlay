@@ -134,8 +134,15 @@ function Focus-VSCode {
         if ($null -eq $target) { $target = $candidates | Select-Object -First 1 }
 
         if ($null -ne $target) {
-            [void][ClaudeOverlayNativeMethods]::ShowWindowAsync($target.MainWindowHandle, 9)
-            [void][ClaudeOverlayNativeMethods]::SetForegroundWindow($target.MainWindowHandle)
+            $handle = $target.MainWindowHandle
+            # SW_RESTORE changes a maximized/fullscreen window back to its normal
+            # size, so use it only when the window actually is minimized.
+            if ([ClaudeOverlayNativeMethods]::IsIconic($handle)) {
+                [void][ClaudeOverlayNativeMethods]::ShowWindowAsync($handle, 9)
+            } elseif (-not [ClaudeOverlayNativeMethods]::IsWindowVisible($handle)) {
+                [void][ClaudeOverlayNativeMethods]::ShowWindowAsync($handle, 5)
+            }
+            [void][ClaudeOverlayNativeMethods]::SetForegroundWindow($handle)
         }
     } catch {
         Write-OverlayError "Could not focus VS Code: $($_.Exception.Message)"
@@ -411,6 +418,10 @@ public static class ClaudeOverlayNativeMethods {
     public static extern bool ShowWindowAsync(IntPtr hWnd, int nCmdShow);
     [DllImport("user32.dll")]
     public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")]
+    public static extern bool IsIconic(IntPtr hWnd);
+    [DllImport("user32.dll")]
+    public static extern bool IsWindowVisible(IntPtr hWnd);
 }
 '@
 
@@ -483,17 +494,10 @@ if ([string]::IsNullOrWhiteSpace($StateDir)) { throw 'StateDir is required unles
 $script:StateDir = $StateDir
 [void][System.IO.Directory]::CreateDirectory($script:StateDir)
 
-# One desktop overlay watches all Claude Code sessions sharing this data folder.
-$sha = [System.Security.Cryptography.SHA256]::Create()
-try {
-    $digest = [BitConverter]::ToString(
-        $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($StateDir.ToLowerInvariant()))
-    ).Replace('-', '').Substring(0, 20)
-} finally {
-    $sha.Dispose()
-}
+# One overlay per Windows user, regardless of plugin source or install version.
+$userSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $createdNew = $false
-$script:OverlayMutex = New-Object System.Threading.Mutex($true, "Local\ClaudeStatusOverlay-$digest", [ref]$createdNew)
+$script:OverlayMutex = New-Object System.Threading.Mutex($true, "Local\ClaudeStatusOverlay-$userSid", [ref]$createdNew)
 if (-not $createdNew) { exit 0 }
 
 $script:Timer = $null

@@ -55,7 +55,7 @@ A heartbeat is written every 10 seconds. Session state files without a heartbeat
 
 - No code, conversation content, or status data is sent to a network service.
 - Local state contains only a session identifier, project folder name, task state, completion identifier, and timestamp.
-- State is exchanged through local JSON files in the plugin data directory.
+- State is exchanged through local JSON files in the per-user `%LOCALAPPDATA%\ClaudeCodeStatusOverlay` directory.
 - The launcher starts the included PowerShell scripts with **process-scoped `ExecutionPolicy Bypass`**. This does not change the machine, current-user, registry, or persistent PowerShell execution policy.
 - Review `hooks/register.ts` and `scripts/*.ps1` before installation if you need to audit exactly what runs.
 

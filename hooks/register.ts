@@ -42,15 +42,17 @@ async function createContext($: EngineInterface): Promise<Context> {
     $.session.cwd(),
     $.process.hookEnv(),
   ])
-  const dataRoot = env.CLAUDE_PLUGIN_DATA ??
-    (await $.env.get('LOCALAPPDATA')) ??
-    (await $.env.get('USERPROFILE'))
+  const localAppData = await $.env.get('LOCALAPPDATA')
+  const userProfile = await $.env.get('USERPROFILE')
+  const dataRoot = localAppData ??
+    (userProfile ? `${userProfile}/.claude` : undefined) ??
+    env.CLAUDE_PLUGIN_DATA
 
   if (!dataRoot) throw new Error('No local data directory is available.')
 
-  const stateDir = env.CLAUDE_PLUGIN_DATA
-    ? `${env.CLAUDE_PLUGIN_DATA}/overlay`
-    : `${dataRoot}/ClaudeCodeStatusOverlay`
+  // The state directory must not depend on the installation source. Inline,
+  // marketplace, and updated copies all write to the same per-user location.
+  const stateDir = `${dataRoot}/ClaudeCodeStatusOverlay`
   const identity = env.CLAUDE_PID || sessionId
   const instanceId = `claude-${identity.replace(/[^a-zA-Z0-9_.-]/g, '-')}`
   const project = cwd.split(/[\\/]/).filter(Boolean).pop() || cwd
